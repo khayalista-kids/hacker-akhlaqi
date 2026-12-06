@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f3d3e">
+<title>هاكر أخلاقي</title>
+<meta name="description" content="فحص باسورد مسرب، فحص لينك مشبوه، خطة لو الموبايل اتسرق، وقائمة تأمين حساباتك. كل حاجة بتشتغل على موبايلك من غير تسجيل.">
+<style>
+  :root{
+    --bg:#eef2f3;
+    --card:#ffffff;
+    --ink:#12232e;
+    --ink-soft:#4a5c66;
+    --line:#dde4e7;
+    --accent:#0f3d3e;
+    --accent-2:#0f766e;
+    --ok:#15803d;
+    --ok-bg:#e8f5ec;
+    --warn:#a35a07;
+    --warn-bg:#fdf1e0;
+    --bad:#b3261e;
+    --bad-bg:#fbe9e7;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  .hero{
+    background:linear-gradient(160deg,#0f3d3e,#12595a 60%,#0f766e);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:22px 18px 20px;
+    margin-bottom:12px;
+  }
+  .hero .shield{display:block;width:40px;height:40px;margin-bottom:10px}
+  .hero h1{margin:0 0 6px;font-size:26px}
+  .hero p{margin:0;color:#d6ece9;font-size:15px}
+  .sos{
+    background:#fff5f4;border:1px solid #f3c8c2;border-radius:var(--radius);
+    padding:14px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;
+  }
+  .sos .txt{flex:1;min-width:0}
+  .sos b{display:block;font-size:15.5px;color:#7a1a14}
+  .sos span{font-size:13px;color:var(--ink-soft)}
+  .sos button{
+    flex:0 0 auto;border:0;border-radius:12px;background:var(--bad);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:700;padding:12px 14px;min-height:48px;cursor:pointer;
+  }
+  .tabs{display:flex;gap:6px;background:#dfe6e8;border-radius:14px;padding:5px;margin-bottom:14px}
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--ink-soft);
+    font-family:inherit;font-size:13.5px;font-weight:600;padding:10px 2px;border-radius:10px;
+    cursor:pointer;line-height:1.3;
+  }
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(18,35,46,.14)}
+  section[hidden]{display:none}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px 16px;
+    box-shadow:0 1px 2px rgba(18,35,46,.06);margin-bottom:14px;
+  }
+  .card h2{margin:0 0 4px;font-size:19px}
+  .card h3{margin:18px 0 6px;font-size:16px}
+  .card .sub{margin:0 0 14px;color:var(--ink-soft);font-size:14px}
+  label.fld{display:block;font-size:14px;font-weight:600;margin:0 0 6px;color:var(--ink-soft)}
+  input[type=password],input[type=text]{
+    width:100%;padding:13px 12px;font-size:16px;font-family:inherit;
+    border:1px solid var(--line);border-radius:12px;background:#fbfcfc;color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--accent-2);outline-offset:1px;border-color:var(--accent-2)}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:16px;
+    font-weight:700;cursor:pointer;min-height:48px;text-decoration:none;
+  }
+  .btn.primary{background:var(--accent-2);color:#fff;flex:1}
+  .btn.primary:active{background:#0b5f59}
+  .btn.ghost{background:#eef2f3;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .hint{font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+  .result{margin-top:14px;border-radius:12px;padding:14px;font-size:15px;display:none}
+  .result.show{display:block}
+  .result .title{font-weight:700;font-size:16px;margin-bottom:4px}
+  .result.ok{background:var(--ok-bg);border:1px solid #bfe3c8;color:#0f4c25}
+  .result.warn{background:var(--warn-bg);border:1px solid #f0d3a6;color:#6b3a02}
+  .result.bad{background:var(--bad-bg);border:1px solid #f2c2bd;color:#7a1a14}
+  .result ul{margin:8px 0 0;padding-inline-start:20px}
+  .result li{margin:4px 0}
+  .count{font-variant-numeric:tabular-nums;font-weight:700}
+  .steps{list-style:none;margin:0;padding:0}
+  .steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .steps li:last-child{border-bottom:0}
+  .steps input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--accent-2)}
+  .steps .txt{flex:1;font-size:15px}
+  .steps .txt b{display:block;font-size:15px}
+  .steps .txt span{color:var(--ink-soft);font-size:13px}
+  .steps li.done .txt b{text-decoration:line-through;color:var(--ink-soft)}
+  .progress{height:10px;background:#e3e9eb;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .progress > i{display:block;height:100%;width:0;background:var(--accent-2);border-radius:99px;transition:width .25s}
+  .progress-label{font-size:13px;color:var(--ink-soft);margin:0 0 12px}
+  .note{background:#f6f8f9;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink-soft);margin:0}
+  .note b{color:var(--ink)}
+  .foot{font-size:12.5px;color:#6b7c85;text-align:center;margin-top:18px;line-height:1.8}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-variant-numeric:tabular-nums}
+  ol.plan{list-style:none;margin:0;padding:0;counter-reset:step}
+  ol.plan > li{
+    position:relative;padding:0 0 16px 0;margin:0 0 16px 0;border-bottom:1px solid var(--line);
+    padding-inline-start:44px;
+  }
+  ol.plan > li:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  ol.plan > li::before{
+    counter-increment:step;content:counter(step);
+    position:absolute;inset-inline-start:0;top:2px;
+    width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+  }
+  ol.plan h3{margin:0 0 4px;font-size:16.5px}
+  ol.plan p{margin:0 0 8px;font-size:14.5px;color:var(--ink-soft)}
+  .links{display:flex;flex-direction:column;gap:8px;margin:0}
+  .links a{
+    display:flex;justify-content:space-between;gap:10px;align-items:center;
+    background:#f4f8f8;border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;text-decoration:none;color:var(--accent);font-size:14.5px;font-weight:600;
+  }
+  .links a span.v{color:var(--ink-soft);font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .imei-box{margin-top:12px;background:#f4f8f8;border:1px dashed #b9cdcd;border-radius:12px;padding:12px}
+  .imei-box .val{font-size:19px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .imei-box .empty{color:var(--ink-soft);font-size:14px;font-weight:400;letter-spacing:0}
+  @media (min-width:768px){
+    .wrap{padding:28px 20px 56px}
+    .hero{padding:28px 24px}
+    .hero h1{font-size:30px}
+    .card{padding:22px 22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <svg class="shield" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.5 4.5 5.3v6.1c0 4.6 3.1 8.9 7.5 10.1 4.4-1.2 7.5-5.5 7.5-10.1V5.3L12 2.5Z" stroke="#a7e0d6" stroke-width="1.6" fill="rgba(255,255,255,.08)"/>
+      <path d="m8.6 12.2 2.3 2.3 4.5-4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>هاكر أخلاقي</h1>
+    <p>أربع أدوات تحميك، وكلها بتشتغل على موبايلك. مفيش تسجيل، مفيش سيرفر، ومفيش تتبع.</p>
+  </header>
+
+  <div class="sos">
+    <div class="txt">
+      <b>موبايلك اتسرق أو ضاع؟</b>
+      <span>خطة بالترتيب، من أول دقيقة.</span>
+    </div>
+    <button type="button" id="sos-btn">افتح الخطة</button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="أقسام التطبيق">
+    <button role="tab" id="tab-pw" aria-controls="pw" aria-selected="true" data-tab="pw">فحص الباسورد</button>
+    <button role="tab" id="tab-link" aria-controls="link" aria-selected="false" data-tab="link">فحص اللينك</button>
+    <button role="tab" id="tab-chk" aria-controls="chk" aria-selected="false" data-tab="chk">تأمين حساباتك</button>
+    <button role="tab" id="tab-stolen" aria-controls="stolen" aria-selected="false" data-tab="stolen">موبايل اتسرق</button>
+  </nav>
+
+  <main>
+    <!-- 1. Password check -->
+    <section id="pw" role="tabpanel" aria-labelledby="tab-pw">
+      <div class="card">
+        <h2>الباسورد بتاعك اتسرب؟</h2>
+        <p class="sub">بنقارن الباسورد بقاعدة بيانات «Have I Been Pwned» من غير ما الباسورد يطلع من موبايلك.</p>
+        <label class="fld" for="pw-input">اكتب الباسورد</label>
+        <input id="pw-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="مثال: كلمة سر بتستخدمها">
+        <div class="row">
+          <button class="btn primary" id="pw-check" type="button">افحص</button>
+          <button class="btn ghost" id="pw-toggle" type="button">إظهار</button>
+        </div>
+        <div class="result" id="pw-result" role="status" aria-live="polite"></div>
+        <p class="hint">الباسورد نفسه مش بيتبعت لأي مكان. اللي بيتبعت أول 5 حروف من بصمة SHA-1، وده مش كفاية لاستخراج الباسورد.</p>
+      </div>
+    </section>
+
+    <!-- 2. Link check -->
+    <section id="link" role="tabpanel" aria-labelledby="tab-link" hidden>
+      <div class="card">
+        <h2>اللينك ده يستاهل تفتحه؟</h2>
+        <p class="sub">بنفحص شكل اللينك نفسه: دومين متشابه، مختصر، أو علامات معروفة في لينكات النصب.</p>
+        <label class="fld" for="link-input">الصق اللينك</label>
+        <input id="link-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com/...">
+        <div class="row">
+          <button class="btn primary" id="link-check" type="button">افحص اللينك</button>
+        </div>
+        <div class="result" id="link-result" role="status" aria-live="polite"></div>
+        <p class="hint">الفحص ده شكلي بالكامل، واللينك مش بيتم فتحه ولا إرساله لأي سيرفر. لينك نضيف مش معناه إنه آمن: لو حد بعتهولك وطلب منك كود أو فلوس، متعملش كده.</p>
+      </div>
+    </section>
+
+    <!-- 3. Hardening checklist -->
+    <section id="chk" role="tabpanel" aria-labelledby="tab-chk" hidden>
+      <div class="card">
+        <h2>تأمين حساباتك</h2>
+        <p class="sub">خطوات بالترتيب، من الأهم للأقل. علّم على اللي خلصته.</p>
+        <div class="progress" aria-hidden="true"><i id="chk-bar"></i></div>
+        <p class="progress-label" id="chk-label">0 من 0</p>
+        <ul class="steps" id="chk-list"></ul>
+        <div class="row">
+          <button class="btn ghost" id="chk-reset" type="button">ابدأ من جديد</button>
+        </div>
+        <p class="hint">تقدّمك محفوظ على الموبايل ده بس، ومش بيتبعت لأي مكان.</p>
+      </div>
+    </section>
+
+    <!-- 4. Stolen phone -->
+    <section id="stolen" role="tabpanel" aria-labelledby="tab-stolen" hidden>
+      <div class="card">
+        <h2>الموبايل اتسرق: الخطوات بالترتيب</h2>
+        <p class="sub">أول خطوتين أهم حاجة، وبيعملوا في أول 10 دقايق. اعملهم من أي موبايل تاني أو كمبيوتر.</p>
+
+        <ol class="plan">
+          <li>
+            <h3>اقفل الموبايل وشوف مكانه</h3>
+            <p>من أي جهاز: افتح لينك الأندرويد أو الآيفون، وسجّل بنفس حساب جوجل أو آبل اللي على الموبايل. تقدر تقفله بكود، وتشوف مكانه، وتطلع رسالة على الشاشة.</p>
+            <div class="links">
+              <a href="https://www.google.com/android/find" target="_blank" rel="noopener">أندرويد: Find Hub (جوجل)<span class="v">google.com/android/find</span></a>
+              <a href="https://www.icloud.com/find" target="_blank" rel="noopener">آيفون: Find Devices (آبل)<span class="v">icloud.com/find</span></a>
+            </div>
+            <p class="hint">امسح البيانات من بعيد بس لو متأكد إن الموبايل مش راجع. المسح بيقفل التتبع خالص.</p>
+          </li>
+
+          <li>
+            <h3>وقّف الخط مع الشبكة فورًا</h3>
+            <p>ده اللي بيمنع الحرامي إنه يستقبل كودات الواتساب والبنك على رقمك. كلم خدمة العملاء واطلب إيقاف الخط لأنه مسروق.</p>
+            <div class="links">
+              <a href="tel:888">ڤودافون<span class="v">888 من خط ڤودافون · 16888 من أي موبايل</span></a>
+              <a href="tel:110">أورنج<span class="v">110 من خط أورنج · 16110 من أي خط</span></a>
+              <a href="tel:333">اتصالات (e&amp;)<span class="v">333</span></a>
+              <a href="tel:111">WE<span class="v">111 · 01555000111</span></a>
+            </div>
+            <p class="hint">لو خطك من شبكة تانية، دور على رقم خدمة العملاء على موقع الشركة الرسمي.</p>
+          </li>
+
+          <li>
+            <h3>غيّر باسورد جوجل والإيميل</h3>
+            <p>من جهاز تاني، غيّر باسورد حساب جوجل (أو الإيميل اللي عليه حساباتك). ولو الباسورد ده مستخدم في أي حساب تاني، غيّره هناك كمان.</p>
+            <div class="links">
+              <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">أمان حساب جوجل<span class="v">myaccount.google.com/security</span></a>
+            </div>
+          </li>
+
+          <li>
+            <h3>أمّن واتساب والبنك</h3>
+            <p>واتساب بيفتح بكود على رقمك، فطول ما الخط موقوف محدش يقدر يفتحه. أول ما الشبكة ترجّعلك الشريحة، سجّل واتساب من جديد على موبايلك الجديد.</p>
+            <p>وكلم البنك يوقف الكروت والخدمات البنكية على الموبايل، وشوف آخر العمليات.</p>
+          </li>
+
+          <li>
+            <h3>اعمل محضر في القسم برقم IMEI</h3>
+            <p>المحضر محتاج الرقم المسلسل للجهاز (IMEI). تلاقيه على علبة الموبايل أو الفاتورة، أو اطلب على <b>*#06#</b> من أي موبايل بيقرا الخط. خزّنه تحت في التطبيق من دلوقتي.</p>
+            <div class="links">
+              <a href="tel:122">شرطة النجدة<span class="v">122</span></a>
+              <a href="tel:108">مكافحة جرائم تقنية المعلومات<span class="v">108</span></a>
+            </div>
+          </li>
+
+          <li>
+            <h3>بلّغ اللي حواليك</h3>
+            <p>ابعت رسالة واحدة لكل اللي بيتعاملوا معاك: «رقمي اتسرق، متبعتوش فلوس ولا كودات لأي حد بيقول إنه أنا». الحرامي بيحاول ياخد كودات من أصحابك.</p>
+          </li>
+        </ol>
+
+        <div class="imei-box">
+          <div class="kv" style="border:0;padding-top:0">
+            <span style="font-weight:600">رقم IMEI بتاعك</span>
+            <span id="imei-state" class="v" style="font-size:12.5px;color:#6b7c85">مش محفوظ</span>
+          </div>
+          <div class="val empty" id="imei-val">لسه مفيش رقم محفوظ</div>
+          <label class="fld" for="imei-input" style="margin-top:10px">لو عايز تحفظه دلوقتي</label>
+          <input id="imei-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="15 رقم، من علبة الموبايل أو *#06#">
+          <div class="row">
+            <button class="btn primary" id="imei-save" type="button">احفظ الرقم</button>
+            <button class="btn ghost" id="imei-clear" type="button">امسحه</button>
+          </div>
+          <p class="hint">محفوظ على الموبايل ده بس، ومش بيتبعت لأي مكان. عشان كده اكتبه في ورقة كمان أو ابعته لنفسك، لأن الموبايل هو اللي ممكن يتسرق.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <h2>إيه اللي التطبيق مش بيعمله</h2>
+      <p class="sub">عشان تعرف بالظبط إنت واخد إيه.</p>
+      <ul class="steps" style="list-style:disc;padding-inline-start:20px;display:block">
+        <li style="display:list-item;border:0;padding:4px 0">مش بيفحص موبايلك ولا ملفاتك ولا بيدخل على حساباتك.</li>
+        <li style="display:list-item;border:0;padding:4px 0">مش بيشوف باسورداتك ولا بيحفظها، ومفيش أي حاجة بتترفع على سيرفر.</li>
+        <li style="display:list-item;border:0;padding:4px 0">مش بيقفل موبايلك ولا بيتتبعه. ده بتعمله إنت من لينك جوجل أو آبل فوق.</li>
+        <li style="display:list-item;border:0;padding:4px 0">فحص اللينك بالشكل بس. مش بيحميك من موقع نصب شكله نضيف.</li>
+        <li style="display:list-item;border:0;padding:4px 0">مش بديل عن برنامج حماية على الموبايل، ومش بيحميك من فيروس إنت نزّلته بنفسك.</li>
+        <li style="display:list-item;border:0;padding:4px 0">مفيش إعلانات ولا تحليلات ولا كوكيز.</li>
+      </ul>
+      <p class="hint">أرقام الطوارئ واللينكات اتأكدت من <a href="https://moi.gov.eg/home/EmergancyNumber" target="_blank" rel="noopener">موقع وزارة الداخلية</a> ومن مواقع الشركات الرسمية في ٦ ديسمبر ٢٠٢٦.</p>
+    </div>
+  </main>
+
+  <p class="foot">هاكر أخلاقي، نسخة أولى. مبني ليك عشان تستخدمه من الموبايل.<br>لو حاجة مش شغالة، قولي وأنا أصلحها.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+  function showTab(name){
+    tabs.forEach(function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(b.getAttribute('data-tab')).hidden = !on;
+    });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+  });
+  document.getElementById('sos-btn').addEventListener('click', function(){ showTab('stolen'); });
+
+  /* ---------- SHA-1 (hex, uppercase) ---------- */
+  function rotl(x, n){ return ((x << n) | (x >>> (32 - n))) >>> 0; }
+  function sha1Hex(text){
+    var bytes = new TextEncoder().encode(text);
+    var ml = bytes.length;
+    var total = Math.ceil((ml + 9) / 64) * 64;
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[ml] = 0x80;
+    var dv = new DataView(buf.buffer);
+    var bits = ml * 8;
+    dv.setUint32(total - 8, Math.floor(bits / 4294967296));
+    dv.setUint32(total - 4, bits >>> 0);
+    var h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+    var w = new Uint32Array(80);
+    for (var i = 0; i < total; i += 64){
+      for (var j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4);
+      for (j = 16; j < 80; j++) w[j] = rotl(w[j-3] ^ w[j-8] ^ w[j-14] ^ w[j-16], 1);
+      var a = h0, b = h1, c = h2, d = h3, e = h4;
+      for (j = 0; j < 80; j++){
+        var f, k;
+        if (j < 20){ f = (b & c) | (~b & d); k = 0x5A827999; }
+        else if (j < 40){ f = b ^ c ^ d; k = 0x6ED9EBA1; }
+        else if (j < 60){ f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+        else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+        var tmp = (rotl(a, 5) + (f >>> 0) + e + k + w[j]) >>> 0;
+        e = d; d = c; c = rotl(b, 30); b = a; a = tmp;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4].map(function(x){ return ('00000000' + x.toString(16)).slice(-8); }).join('').toUpperCase();
+  }
+
+  function showResult(el, tone, title, lines){
+    el.className = 'result show ' + tone;
+    var html = '<div class="title">' + title + '</div>';
+    if (lines && lines.length){
+      html += '<ul>' + lines.map(function(l){ return '<li>' + l + '</li>'; }).join('') + '</ul>';
+    }
+    el.innerHTML = html;
+  }
+
+  /* ---------- 1. password breach check (k-anonymity) ---------- */
+  var pwInput = document.getElementById('pw-input');
+  var pwBtn = document.getElementById('pw-check');
+  var pwToggle = document.getElementById('pw-toggle');
+  var pwOut = document.getElementById('pw-result');
+
+  pwToggle.addEventListener('click', function(){
+    var showing = pwInput.type === 'text';
+    pwInput.type = showing ? 'password' : 'text';
+    pwToggle.textContent = showing ? 'إظهار' : 'إخفاء';
+  });
+
+  pwBtn.addEventListener('click', function(){
+    var pw = pwInput.value;
+    if (!pw){
+      showResult(pwOut, 'warn', 'اكتب الباسورد الأول', ['محتاج الباسورد عشان أحسب بصمته على موبايلك.']);
+      return;
+    }
+    pwBtn.disabled = true;
+    pwBtn.textContent = 'بيفحص...';
+    pwOut.className = 'result';
+    pwOut.innerHTML = '';
+
+    var hash;
+    try { hash = sha1Hex(pw); }
+    catch (err){
+      pwBtn.disabled = false; pwBtn.textContent = 'افحص';
+      showResult(pwOut, 'warn', 'المتصفح مش قادر يحسب البصمة', ['جرّب متصفح تاني، أو افتح اللينك من كروم.']);
+      return;
+    }
+    var prefix = hash.slice(0, 5);
+    var suffix = hash.slice(5);
+
+    fetch('https://api.pwnedpasswords.com/range/' + prefix, { headers: { 'Add-Padding': 'true' } })
+      .then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function(body){
+        var found = 0;
+        body.split('\n').forEach(function(line){
+          var parts = line.trim().split(':');
+          if (parts.length === 2 && parts[0].toUpperCase() === suffix){
+            found = parseInt(parts[1], 10) || 0;
+          }
+        });
+        if (found > 0){
+          showResult(pwOut, 'bad', 'الباسورد ده ظهر في تسريبات', [
+            'اتشاف <span class="count">' + found.toLocaleString('en-US') + '</span> مرة في تسريبات معروفة.',
+            'غيّره فورًا في أي حساب بيستخدمه، ومتستخدمهوش في حاجة تانية.',
+            'لو نفس الباسورد على أكتر من حساب، غيّره في كلهم.'
+          ]);
+        } else {
+          showResult(pwOut, 'ok', 'الباسورد ده مش موجود في التسريبات المعروفة', [
+            'ده مش معناه إنه قوي. الطول والتخمين لسه مهمين.',
+            'الأفضل 16 حرف أو أكتر، مختلف لكل حساب، ومعاه تحقق بخطوتين.'
+          ]);
+        }
+      })
+      .catch(function(){
+        showResult(pwOut, 'warn', 'الفحص مش راضي يشتغل دلوقتي', [
+          'يمكن النت قطع، أو خدمة الفحص مش متاحة من الشبكة دي.',
+          'جرّب تاني بعد شوية. مفيش أي حاجة اتبعتت من الباسورد نفسه.'
+        ]);
+      })
+      .then(function(){
+        pwBtn.disabled = false;
+        pwBtn.textContent = 'افحص';
+      });
+  });
+
+  pwInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); pwBtn.click(); }
+  });
+
+  /* ---------- 2. link check (client-side heuristics only) ---------- */
+  var linkInput = document.getElementById('link-input');
+  var linkBtn = document.getElementById('link-check');
+  var linkOut = document.getElementById('link-result');
+
+  var SHORTENERS = ['bit.ly','tinyurl.com','t.co','goo.gl','ow.ly','is.gd','cutt.ly','rebrand.ly','t.ly','shorturl.at','rb.gy','bit.do','buff.ly','tiny.cc','v.gd','shorte.st','adf.ly','clck.ru','s.id','tiny.one','trib.al','dlvr.it','x.co','u.to','qr.ae','shorturl.ae','tny.im','clk.sh','urlz.fr','shrtco.de'];
+  var RISKY_TLDS = ['zip','mov','top','xyz','click','link','gq','tk','ml','cf','ga','work','rest','icu','buzz','cam','loan','country','kim','men','review','party','trade','date','stream','download','racing','win','bid','quest','cyou','sbs','lol','monster','support','live','shop','online','site','website','space','fun','host','press','pw','cc'];
+  var BRANDS = [
+    {names:['google','gmail','youtube'], domains:['google.com','youtube.com','youtu.be','gmail.com','googleapis.com']},
+    {names:['facebook','messenger'], domains:['facebook.com','fb.com','messenger.com']},
+    {names:['instagram'], domains:['instagram.com']},
+    {names:['whatsapp'], domains:['whatsapp.com','wa.me']},
+    {names:['telegram'], domains:['telegram.org','t.me']},
+    {names:['apple','icloud','appstore'], domains:['apple.com','icloud.com']},
+    {names:['microsoft','outlook','hotmail','office365','onedrive'], domains:['microsoft.com','live.com','outlook.com','hotmail.com','office.com','microsoftonline.com']},
+    {names:['yahoo'], domains:['yahoo.com']},
+    {names:['paypal'], domains:['paypal.com']},
+    {names:['netflix'], domains:['netflix.com']},
+    {names:['amazon'], domains:['amazon.com','amazon.eg','amazon.ae','amazon.co.uk']},
+    {names:['twitter'], domains:['twitter.com','x.com']},
+    {names:['tiktok'], domains:['tiktok.com']},
+    {names:['snapchat'], domains:['snapchat.com']},
+    {names:['linkedin'], domains:['linkedin.com']},
+    {names:['binance'], domains:['binance.com']},
+    {names:['vodafone'], domains:['vodafone.com','vodafone.com.eg']},
+    {names:['etisalat','eand'], domains:['etisalat.eg','eand.com.eg']},
+    {names:['orange'], domains:['orange.eg','orange.com']},
+    {names:['instapay'], domains:['instapay.com.eg']},
+    {names:['fawry'], domains:['fawry.com','myfawry.com']},
+    {names:['banquemisr','nbe','cib','alexbank','qnb','hsbc'], domains:['banquemisr.com','nbe.com.eg','cibeg.com','alexbank.com','qnbalahli.com','hsbc.com.eg']}
+  ];
+  var PATH_WORDS = ['login','signin','verify','verification','update','confirm','secure','account','wallet','gift','prize','free','otp','password','billing','invoice','unlock','support','recovery','bank','pay','كود','جائزة','حساب','تحقق','مكافأة'];
+
+  function registrable(host){
+    var parts = host.split('.');
+    if (parts.length <= 2) return host;
+    var secondLevel = ['com','net','org','gov','edu','co','ac','or','ne','go'];
+    if (parts.length >= 3 && secondLevel.indexOf(parts[parts.length - 2]) !== -1) return parts.slice(-3).join('.');
+    return parts.slice(-2).join('.');
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function checkLink(raw){
+    var reasons = [], good = [], score = 0;
+    var text = String(raw || '').trim();
+    if (!text) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = 'http://' + text;
+
+    var u;
+    try { u = new URL(text); }
+    catch (err){ return { score: 70, reasons: ['مش قادر أقرا اللينك ده كعنوان صحيح. غالبًا مكتوب بشكل غريب.'], good: [], host:'', reg:'' }; }
+
+    var host = u.hostname.toLowerCase().replace(/\.$/, '');
+    var hostNoWww = host.replace(/^www\./, '');
+    var path = (u.pathname + u.search).toLowerCase();
+    var reg = registrable(hostNoWww);
+
+    if (u.protocol === 'http:'){
+      score += 25;
+      reasons.push('اللينك مش مشفّر (http مش https)، فأي حاجة بتكتبها فيه ممكن حد يشوفها.');
+    } else if (u.protocol === 'https:'){
+      good.push('اللينك مشفّر (https).');
+    } else if (u.protocol !== 'http:'){
+      score += 40;
+      reasons.push('اللينك من نوع غريب (' + u.protocol.replace(':','') + ') ومش لينك ويب عادي.');
+    }
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostNoWww)){
+      score += 35;
+      reasons.push('العنوان رقم IP مش اسم موقع. المواقع الحقيقية نادرًا بتستخدم كده.');
+    }
+    if (hostNoWww.indexOf('xn--') !== -1){
+      score += 35;
+      reasons.push('الاسم فيه حروف مش عربية ولا إنجليزية (punycode)، ودي طريقة مشهورة لتقليد مواقع.');
+    }
+    if (u.username || u.password){
+      score += 40;
+      reasons.push('اللينك فيه علامة @، وده بيخفي الموقع الحقيقي اللي هتفتحه.');
+    }
+    if (u.port && u.port !== '80' && u.port !== '443'){
+      score += 15;
+      reasons.push('اللينك على بورت غير معتاد (' + u.port + ').');
+    }
+    if (SHORTENERS.indexOf(reg) !== -1){
+      score += 25;
+      reasons.push('ده لينك مختصر (' + reg + ')، فمش باين رايح فين قبل ما تفتحه.');
+    }
+    var tld = hostNoWww.split('.').pop();
+    if (RISKY_TLDS.indexOf(tld) !== -1){
+      score += 15;
+      reasons.push('امتداد الدومين .' + tld + ' بيستخدم كتير في لينكات نصب.');
+    }
+    var labels = hostNoWww.split('.');
+    if (labels.length >= 4){
+      score += 15;
+      reasons.push('الاسم فيه سلسلة دومينات فرعية طويلة، وده بيخلي اللينك يبان غير اللي هو عليه.');
+    }
+    if (hostNoWww.length > 30){
+      score += 10;
+      reasons.push('اسم الموقع طويل بشكل غير معتاد.');
+    }
+    if ((reg.match(/-/g) || []).length >= 2){
+      score += 10;
+      reasons.push('اسم الموقع فيه شُرَط كتير، وده شائع في تقليد أسماء المواقع.');
+    }
+    if (/[^\x00-\x7f]/.test(hostNoWww) && /[a-z]/.test(hostNoWww)){
+      score += 25;
+      reasons.push('اسم الموقع بيخلط حروف عربية مع إنجليزية، وده تقليد واضح.');
+    }
+    if (/(g00gle|paypa1|faceb00k|amaz0n|micr0soft|1nstagram|y0utube|app1e)/.test(hostNoWww)){
+      score += 30;
+      reasons.push('الاسم فيه أرقام بدل حروف لتبان زي موقع مشهور.');
+    }
+    BRANDS.forEach(function(brand){
+      var hit = brand.names.some(function(n){ return hostNoWww.indexOf(n) !== -1; });
+      if (!hit) return;
+      var official = brand.domains.some(function(d){ return hostNoWww === d || hostNoWww.slice(-(d.length + 1)) === '.' + d; });
+      if (!official){
+        score += 35;
+        reasons.push('الاسم فيه اسم موقع معروف («' + brand.names[0] + '») بس الدومين مش بتاعه.');
+      }
+    });
+    var wordHits = PATH_WORDS.filter(function(w){ return path.indexOf(w) !== -1; });
+    if (wordHits.length){
+      score += Math.min(15, wordHits.length * 8);
+      reasons.push('اللينك فيه كلمات بتتستخدم في رسايل النصب (' + wordHits.slice(0,3).join('، ') + ').');
+    }
+    if (/\.(apk|exe|scr|bat|zip|rar|msi|jar)$/i.test(u.pathname)){
+      score += 30;
+      reasons.push('اللينك بينزّل ملف مباشر، وده خطر لو مش متأكد من المصدر.');
+    }
+    if (text.length > 120){
+      score += 5;
+      reasons.push('اللينك طويل جدًا، وده بيخفي الجزء المهم منه.');
+    }
+    if (labels.length === 2 && reg.indexOf('.') !== -1){
+      good.push('اسم الموقع بسيط ومباشر (' + reg + ').');
+    }
+    return { score: score, reasons: reasons, good: good, host: hostNoWww, reg: reg };
+  }
+
+  function runLinkCheck(){
+    var raw = linkInput.value;
+    if (!raw.trim()){
+      showResult(linkOut, 'warn', 'الصق اللينك الأول', ['مش محتاج تفتحه، بس الصقه هنا.']);
+      return;
+    }
+    var r = checkLink(raw);
+    if (!r) return;
+    var tone, title;
+    if (r.score >= 60){ tone = 'bad'; title = 'خطر: متفتحش اللينك ده'; }
+    else if (r.score >= 25){ tone = 'warn'; title = 'مشبوه: خد بالك'; }
+    else { tone = 'ok'; title = 'مفيش علامات خطر معروفة في شكل اللينك'; }
+
+    var lines = r.reasons.slice();
+    if (r.good.length && tone === 'ok') lines = r.good.concat(lines);
+    if (tone !== 'bad'){
+      lines.push('ده فحص شكلي بس. لو اللينك جه من حد مش متوقع، أو طلب منك كود أو فلوس، متعملش اللي بيطلبه.');
+    } else {
+      lines.push('امسحه ومتفتحوش، ولو جه من رقم أو حساب صاحبك، كلمه في التليفون الأول.');
+    }
+    showResult(linkOut, tone, title, lines);
+    linkOut.innerHTML +=
+      '<div class="kv"><span>الموقع</span><b>' + escapeHtml(r.host || '') + '</b></div>' +
+      '<div class="kv"><span>الدومين الأساسي</span><b>' + escapeHtml(r.reg || '') + '</b></div>';
+  }
+
+  linkBtn.addEventListener('click', runLinkCheck);
+  linkInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); runLinkCheck(); }
+  });
+
+  /* ---------- 3. hardening checklist ---------- */
+  var ITEMS = [
+    { id:'2fa-email', t:'فعّل التحقق بخطوتين على إيميلك الأساسي', d:'من إعدادات الأمان في جوجل أو ياهو. ده أهم خطوة.' },
+    { id:'2fa-wa', t:'فعّل التحقق بخطوتين على واتساب', d:'واتساب: الإعدادات ← الحساب ← التحقق بخطوتين.' },
+    { id:'recovery', t:'حدّد إيميل استرجاع ورقم موبايل على كل حساب مهم', d:'عشان ترجع حسابك لو نسيت الباسورد.' },
+    { id:'unique', t:'باسورد مختلف لكل حساب مهم', d:'الإيميل والبنك وفيسبوك لازم كل واحد باسورد لوحده.' },
+    { id:'manager', t:'استخدم مدير باسوردات أو دفتر محفوظ في مكان آمن', d:'أسهل طريقة تعمل باسوردات قوية ومتكررهاش.' },
+    { id:'devices', t:'راجع الأجهزة الداخلة على حساباتك وامسح اللي مش عارفه', d:'جوجل: myaccount.google.com ← الأمان ← أجهزتك.' },
+    { id:'perms', t:'راجع التطبيقات اللي داخلة على فيسبوك وجوجل', d:'واقفل أي تطبيق مش بتستخدمه.' },
+    { id:'updates', t:'شغّل تحديثات الموبايل والكمبيوتر', d:'التحديثات بتقفل ثغرات معروفة.' },
+    { id:'rotate', t:'غيّر أي باسورد ظهر في تسريب', d:'ابدأ بالباسوردات اللي بتستخدمها في أكتر من مكان.' },
+    { id:'codes', t:'متبعتش كود التحقق لأي حد ولا في أي رسالة', d:'ولا حد يتصل يقولك من البنك ويطلب الكود.' },
+    { id:'family', t:'علّم البنات إن أي حد يطلب كود أو باسورد يبقى محتال', d:'وإنهم يسألوك إنت قبل أي حاجة.' }
+  ];
+  var STORE_KEY = 'hacker-akhlaqi.checklist.v1';
+  var list = document.getElementById('chk-list');
+  var bar = document.getElementById('chk-bar');
+  var label = document.getElementById('chk-label');
+
+  function readState(key){
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : {};
+    } catch (err){ return {}; }
+  }
+  function writeState(key, state){
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (err){}
+  }
+  var state = readState(STORE_KEY);
+
+  function renderChecklist(){
+    list.innerHTML = '';
+    ITEMS.forEach(function(item){
+      var li = document.createElement('li');
+      if (state[item.id]) li.className = 'done';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!state[item.id];
+      cb.id = 'chk-' + item.id;
+      cb.setAttribute('aria-label', item.t);
+      var wrap = document.createElement('div');
+      wrap.className = 'txt';
+      var b = document.createElement('b');
+      b.textContent = item.t;
+      var span = document.createElement('span');
+      span.textContent = item.d;
+      wrap.appendChild(b);
+      wrap.appendChild(span);
+      li.appendChild(cb);
+      li.appendChild(wrap);
+      cb.addEventListener('change', function(){
+        if (cb.checked) state[item.id] = true; else delete state[item.id];
+        li.classList.toggle('done', cb.checked);
+        writeState(STORE_KEY, state);
+        updateProgress();
+      });
+      list.appendChild(li);
+    });
+    updateProgress();
+  }
+
+  function updateProgress(){
+    var done = ITEMS.filter(function(i){ return state[i.id]; }).length;
+    bar.style.width = Math.round((done / ITEMS.length) * 100) + '%';
+    label.textContent = done === ITEMS.length
+      ? 'خلصت كل الخطوات (' + done + ' من ' + ITEMS.length + '). راجعها كل شهور.'
+      : done + ' من ' + ITEMS.length + ' خطوة خلصت.';
+  }
+
+  document.getElementById('chk-reset').addEventListener('click', function(){
+    state = {};
+    writeState(STORE_KEY, state);
+    renderChecklist();
+  });
+
+  renderChecklist();
+
+  /* ---------- 4. IMEI storage (device only) ---------- */
+  var IMEI_KEY = 'hacker-akhlaqi.imei.v1';
+  var imeiInput = document.getElementById('imei-input');
+  var imeiVal = document.getElementById('imei-val');
+  var imeiState = document.getElementById('imei-state');
+
+  function readImei(){
+    try { return localStorage.getItem(IMEI_KEY) || ''; } catch (err){ return ''; }
+  }
+  function paintImei(){
+    var v = readImei();
+    if (v){
+      imeiVal.textContent = v;
+      imeiVal.className = 'val';
+      imeiState.textContent = 'محفوظ على الموبايل ده';
+    } else {
+      imeiVal.textContent = 'لسه مفيش رقم محفوظ';
+      imeiVal.className = 'val empty';
+      imeiState.textContent = 'مش محفوظ';
+    }
+  }
+  document.getElementById('imei-save').addEventListener('click', function(){
+    var v = imeiInput.value.replace(/[^0-9]/g, '');
+    if (v.length < 14 || v.length > 17){
+      imeiState.textContent = 'الرقم لازم يكون من 14 لـ 17 رقم';
+      return;
+    }
+    try { localStorage.setItem(IMEI_KEY, v); } catch (err){
+      imeiState.textContent = 'المتصفح مش بيسمح بالحفظ هنا';
+      return;
+    }
+    imeiInput.value = '';
+    paintImei();
+  });
+  document.getElementById('imei-clear').addEventListener('click', function(){
+    try { localStorage.removeItem(IMEI_KEY); } catch (err){}
+    paintImei();
+  });
+  paintImei();
+})();
+</script>
+</body>
+</html>
